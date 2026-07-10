@@ -1,0 +1,74 @@
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+enum UserRole {
+  ADMIN
+  EMPLOYEE
+}
+
+enum ExpenseCategory {
+  TRAVEL
+  MEALS
+  EQUIPMENT
+  OTHERS
+}
+
+enum ExpenseStatus {
+  PENDING
+  APPROVED
+  REJECTED
+}
+
+model Company {
+  id        String   @id @default(uuid()) @db.Uuid
+  name      String   @db.VarChar(150)
+  taxId     String   @unique @db.VarChar(50)
+  createdAt DateTime @default(now())
+
+  users User[]
+
+  @@map("companies")
+}
+
+model User {
+  id           String   @id @default(uuid()) @db.Uuid
+  email        String   @unique @db.VarChar(255)
+  passwordHash String   @db.VarChar(255)
+  role         UserRole
+  companyId    String   @db.Uuid
+  createdAt    DateTime @default(now())
+
+  company  Company  @relation(fields: [companyId], references: [id], onDelete: Restrict)
+  expenses Expense[]
+
+  @@index([companyId])
+  @@map("users")
+}
+
+model Expense {
+  id                String          @id @default(uuid()) @db.Uuid
+  userId            String          @db.Uuid
+  amount            Decimal         @db.Decimal(10, 2)
+  taxAmount         Decimal         @db.Decimal(10, 2)
+  date              DateTime
+  vendor            String          @db.VarChar(180)
+  category          ExpenseCategory
+  status            ExpenseStatus   @default(PENDING)
+  receiptImageUrl   String          @db.Text
+  aiConfidenceScore Float
+  createdAt         DateTime        @default(now())
+
+  user User @relation(fields: [userId], references: [id], onDelete: Restrict)
+
+  @@index([userId])
+  @@index([status])
+  @@index([category])
+  @@index([date])
+  @@map("expenses")
+}
