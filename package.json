@@ -1,0 +1,16 @@
+{
+  "name": "expense-saas",
+  "version": "0.1.0",
+  "private": true,
+  "packageManager": "pnpm@11.7.0",
+  "scripts": {
+    "api:build": "pnpm --dir apps/api build",
+    "api:start:dev": "pnpm --dir apps/api start:dev",
+    "db:generate": "pnpm --dir apps/api prisma:generate",
+    "db:migrate": "pnpm --dir apps/api prisma:migrate"
+  },
+  "devDependencies": {
+    "@prisma/client": "^6.19.3",
+    "prisma": "^6.19.3"
+  }
+}
