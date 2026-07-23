@@ -12,7 +12,10 @@
     "db:migrate": "pnpm --dir apps/api prisma:migrate",
     "db:push": "pnpm --dir apps/api prisma:push",
     "db:seed": "pnpm --dir apps/api db:seed",
-    "test": "pnpm --dir apps/api test"
+    "test": "pnpm --dir apps/api test",
+    "web:build": "pnpm --dir apps/web build",
+    "web:dev": "pnpm --dir apps/web dev",
+    "web:lint": "pnpm --dir apps/web lint"
   },
   "devDependencies": {
     "@prisma/client": "^6.19.3",

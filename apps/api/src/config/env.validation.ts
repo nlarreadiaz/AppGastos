@@ -10,6 +10,7 @@ type ValidatedEnvironment = EnvironmentConfig & {
   JWT_EXPIRES_IN: string;
   JWT_SECRET: string;
   PORT: number;
+  WEB_ORIGIN: string;
 };
 
 function readRequiredString(config: EnvironmentConfig, key: string): string {
@@ -61,5 +62,10 @@ export function validateEnvironment(
         : '1h',
     JWT_SECRET: readRequiredString(config, 'JWT_SECRET'),
     PORT: port,
+    WEB_ORIGIN:
+      typeof config.WEB_ORIGIN === 'string' &&
+      config.WEB_ORIGIN.trim().length > 0
+        ? config.WEB_ORIGIN
+        : 'http://localhost:3000',
   };
 }

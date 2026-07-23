@@ -1,6 +1,6 @@
 # Expense SaaS - Corporate Expense Management
 
-Backend-first SaaS B2B for corporate expense management and invoice automation. Employees can upload a receipt image, the API extracts structured expense data through an AI provider, and the expense is persisted in PostgreSQL for finance review.
+Full-stack SaaS B2B for corporate expense management and invoice automation. Employees can upload a receipt image, the API extracts structured expense data through an AI provider, and finance teams review expenses from a web dashboard.
 
 Author: **Nestor Larrea Diaz**
 
@@ -14,12 +14,13 @@ Implemented:
 - NestJS API with strict TypeScript.
 - JWT authentication, bcrypt password hashing, role guards, and DTO validation.
 - Receipt upload endpoint protected by JWT.
+- Admin expense review endpoints with filters and status updates.
 - Gemini integration prepared through the official `@google/generative-ai` SDK.
 - Local `mock` AI provider for free portfolio demos without paid Gemini credits.
+- Finance dashboard with Next.js App Router, Tailwind CSS, shadcn/ui-style components, tables, filters, charts, login, and receipt upload.
 
 Planned:
 
-- Finance dashboard with Next.js, Tailwind CSS, and shadcn/ui.
 - Employee mobile app with Expo and native camera upload.
 - Cypress E2E suite and production Dockerization.
 
@@ -33,6 +34,10 @@ Planned:
 - bcrypt
 - Multer memory upload
 - Google Gemini API
+- Next.js App Router
+- Tailwind CSS
+- shadcn/ui component conventions
+- Recharts
 - Docker Compose
 - Jest
 
@@ -51,7 +56,7 @@ apps/
         expenses/      Receipt upload and expense persistence
         prisma/        Global Prisma module/service
         users/         User entity and repository abstraction
-  web/                 Reserved for Next.js dashboard
+  web/                 Next.js finance dashboard
   mobile/              Reserved for Expo mobile app
 packages/
   shared/              Reserved for shared types/utilities
@@ -83,6 +88,7 @@ Create the API environment file:
 
 ```bash
 cp apps/api/.env.example apps/api/.env
+cp apps/web/.env.example apps/web/.env.local
 ```
 
 For a free local demo, keep:
@@ -105,10 +111,22 @@ Start the API:
 pnpm api:start
 ```
 
+Start the dashboard in another terminal:
+
+```bash
+pnpm web:dev
+```
+
 Health check:
 
 ```bash
 curl http://localhost:3001/api
+```
+
+Open the dashboard:
+
+```text
+http://localhost:3000
 ```
 
 ## Demo Credentials
@@ -138,6 +156,18 @@ curl -X POST http://localhost:3001/api/expenses/upload \
 
 With `AI_PROVIDER="mock"`, the endpoint creates a realistic demo expense without calling Gemini. This keeps the project easy to run for GitHub reviewers and portfolio demos.
 
+## Finance Dashboard
+
+The web app in `apps/web` includes:
+
+- Login against `POST /api/auth/login`.
+- Session recovery through `GET /api/auth/me`.
+- Expense table backed by `GET /api/expenses`.
+- Filters by status, category, and vendor.
+- KPI cards and Recharts visualizations.
+- Admin approve/reject actions through `PATCH /api/expenses/:id/status`.
+- Receipt upload through `POST /api/expenses/upload`.
+
 ## Gemini Mode
 
 To use the real Gemini provider, set:
@@ -165,6 +195,8 @@ AI_PROVIDER="mock"
 ```bash
 pnpm api:build
 pnpm api:lint
+pnpm web:build
+pnpm web:lint
 pnpm test
 ```
 

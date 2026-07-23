@@ -2,10 +2,13 @@
 node_modules/
 .pnpm-store/
 dist/
+.next/
+out/
 coverage/
 apps/api/src/generated/prisma/
 .env
 .env.local
 .env.*.local
+*.tsbuildinfo
 *.log
 ticket.jpeg

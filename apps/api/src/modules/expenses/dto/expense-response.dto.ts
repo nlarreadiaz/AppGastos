@@ -10,6 +10,7 @@ export type ExpenseResponseDto = {
   receiptImageUrl: string;
   status: ExpenseStatus;
   taxAmount: string;
+  userEmail?: string;
   userId: string;
   vendor: string;
 };

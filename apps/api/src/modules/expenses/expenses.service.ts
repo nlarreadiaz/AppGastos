@@ -1,10 +1,23 @@
-import { BadRequestException, Injectable } from '@nestjs/common';
+import {
+  BadRequestException,
+  Injectable,
+  NotFoundException,
+} from '@nestjs/common';
 import { randomUUID } from 'crypto';
-import { Expense } from '../../generated/prisma';
+import { Expense, Prisma, UserRole } from '../../generated/prisma';
+import { AuthUser } from '../users/domain/entities/user.entity';
 import { AiService } from '../ai/ai.service';
 import { PrismaService } from '../prisma/prisma.service';
 import { ExpenseResponseDto } from './dto/expense-response.dto';
+import { ListExpensesQueryDto } from './dto/list-expenses-query.dto';
+import { UpdateExpenseStatusDto } from './dto/update-expense-status.dto';
 import { UploadedReceipt } from './domain/uploaded-receipt.type';
+
+type ExpenseWithUser = Expense & {
+  user?: {
+    email: string;
+  };
+};
 
 @Injectable()
 export class ExpensesService {
@@ -40,6 +53,92 @@ export class ExpensesService {
     return this.toResponseDto(expense);
   }
 
+  async listExpenses(
+    user: AuthUser,
+    query: ListExpensesQueryDto,
+  ): Promise<ExpenseResponseDto[]> {
+    const where: Prisma.ExpenseWhereInput = {
+      category: query.category,
+      status: query.status,
+      user:
+        user.role === UserRole.ADMIN
+          ? {
+              companyId: user.companyId,
+            }
+          : {
+              id: user.id,
+            },
+      vendor:
+        query.search !== undefined && query.search.trim().length > 0
+          ? {
+              contains: query.search.trim(),
+              mode: 'insensitive',
+            }
+          : undefined,
+    };
+
+    const expenses = await this.prisma.expense.findMany({
+      include: {
+        user: {
+          select: {
+            email: true,
+          },
+        },
+      },
+      orderBy: {
+        createdAt: 'desc',
+      },
+      where,
+    });
+
+    return expenses.map((expense) => this.toResponseDto(expense));
+  }
+
+  async updateExpenseStatus(
+    id: string,
+    reviewer: AuthUser,
+    updateExpenseStatusDto: UpdateExpenseStatusDto,
+  ): Promise<ExpenseResponseDto> {
+    const expense = await this.prisma.expense.findFirst({
+      include: {
+        user: {
+          select: {
+            companyId: true,
+            email: true,
+          },
+        },
+      },
+      where: {
+        id,
+        user: {
+          companyId: reviewer.companyId,
+        },
+      },
+    });
+
+    if (expense === null) {
+      throw new NotFoundException('Expense not found');
+    }
+
+    const updatedExpense = await this.prisma.expense.update({
+      data: {
+        status: updateExpenseStatusDto.status,
+      },
+      include: {
+        user: {
+          select: {
+            email: true,
+          },
+        },
+      },
+      where: {
+        id,
+      },
+    });
+
+    return this.toResponseDto(updatedExpense);
+  }
+
   private validateReceipt(
     receipt: UploadedReceipt | undefined,
   ): asserts receipt {
@@ -56,7 +155,7 @@ export class ExpensesService {
     }
   }
 
-  private toResponseDto(expense: Expense): ExpenseResponseDto {
+  private toResponseDto(expense: ExpenseWithUser): ExpenseResponseDto {
     return {
       aiConfidenceScore: expense.aiConfidenceScore,
       amount: expense.amount.toFixed(2),
@@ -67,6 +166,7 @@ export class ExpensesService {
       receiptImageUrl: expense.receiptImageUrl,
       status: expense.status,
       taxAmount: expense.taxAmount.toFixed(2),
+      userEmail: expense.user?.email,
       userId: expense.userId,
       vendor: expense.vendor,
     };
