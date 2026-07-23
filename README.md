@@ -4,6 +4,8 @@ Full-stack SaaS B2B for corporate expense management and invoice automation. Emp
 
 Author: **Nestor Larrea Diaz**
 
+Screenshots and product walkthrough: [docs/demo.md](./docs/demo.md)
+
 ## Status
 
 Implemented:
