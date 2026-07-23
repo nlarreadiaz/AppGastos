@@ -1,7 +1,12 @@
 type EnvironmentConfig = Record<string, unknown>;
 
+type AiProvider = 'gemini' | 'mock';
+
 type ValidatedEnvironment = EnvironmentConfig & {
+  AI_PROVIDER: AiProvider;
   DATABASE_URL: string;
+  GEMINI_API_KEY?: string;
+  GEMINI_MODEL: string;
   JWT_EXPIRES_IN: string;
   JWT_SECRET: string;
   PORT: number;
@@ -20,6 +25,10 @@ function readRequiredString(config: EnvironmentConfig, key: string): string {
 export function validateEnvironment(
   config: EnvironmentConfig,
 ): ValidatedEnvironment {
+  const aiProvider =
+    typeof config.AI_PROVIDER === 'string' && config.AI_PROVIDER === 'gemini'
+      ? config.AI_PROVIDER
+      : 'mock';
   const portValue = config.PORT;
   const port =
     typeof portValue === 'string' && portValue.trim().length > 0
@@ -32,7 +41,19 @@ export function validateEnvironment(
 
   return {
     ...config,
+    AI_PROVIDER: aiProvider,
     DATABASE_URL: readRequiredString(config, 'DATABASE_URL'),
+    GEMINI_API_KEY:
+      aiProvider === 'gemini'
+        ? readRequiredString(config, 'GEMINI_API_KEY')
+        : typeof config.GEMINI_API_KEY === 'string'
+          ? config.GEMINI_API_KEY
+          : undefined,
+    GEMINI_MODEL:
+      typeof config.GEMINI_MODEL === 'string' &&
+      config.GEMINI_MODEL.trim().length > 0
+        ? config.GEMINI_MODEL
+        : 'gemini-3.1-flash-lite',
     JWT_EXPIRES_IN:
       typeof config.JWT_EXPIRES_IN === 'string' &&
       config.JWT_EXPIRES_IN.trim().length > 0

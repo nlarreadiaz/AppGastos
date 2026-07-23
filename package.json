@@ -5,9 +5,14 @@
   "packageManager": "pnpm@11.7.0",
   "scripts": {
     "api:build": "pnpm --dir apps/api build",
+    "api:lint": "pnpm --dir apps/api lint",
+    "api:start": "pnpm --dir apps/api start",
     "api:start:dev": "pnpm --dir apps/api start:dev",
     "db:generate": "pnpm --dir apps/api prisma:generate",
-    "db:migrate": "pnpm --dir apps/api prisma:migrate"
+    "db:migrate": "pnpm --dir apps/api prisma:migrate",
+    "db:push": "pnpm --dir apps/api prisma:push",
+    "db:seed": "pnpm --dir apps/api db:seed",
+    "test": "pnpm --dir apps/api test"
   },
   "devDependencies": {
     "@prisma/client": "^6.19.3",
